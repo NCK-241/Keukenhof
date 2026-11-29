@@ -4,6 +4,8 @@ import secrets
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from pathlib import Path
+from shutil import copyfile
+from tempfile import TemporaryDirectory
 
 from sqlalchemy import JSON, CheckConstraint, Date, DateTime, ForeignKey, MetaData, String, UniqueConstraint, create_engine, event, select
 from sqlalchemy.engine import URL
@@ -12,6 +14,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, rela
 
 ROOT = Path(__file__).resolve().parent
 DATABASE = Path(os.environ.get("KEUKENHOF_DB", ROOT / "data" / "keukenhof.sqlite3")).expanduser().resolve()
+DEMO_DATABASE = ROOT / "demo" / "keukenhof.sqlite3"
 DEMO_ENABLED = os.environ.get("KEUKENHOF_DEMO", "1") == "1"
 DEMO_CUSTOMER = "buyer@keukenhof.test"
 DEMO_ADMIN = "admin@keukenhof.test"
@@ -290,10 +293,27 @@ def seed_demo_seller(session):
         session.add(SeedState(name="demo_seller"))
 
 
+def install_demo_database():
+    if not DEMO_ENABLED or DATABASE.exists() or not DEMO_DATABASE.is_file():
+        return
+    with TemporaryDirectory(dir=DATABASE.parent) as directory:
+        staged = Path(directory) / DEMO_DATABASE.name
+        copyfile(DEMO_DATABASE, staged)
+        try:
+            # Publish the complete copy only if another startup has not created the database.
+            if os.name == "nt":
+                staged.rename(DATABASE)
+            else:
+                DATABASE.hardlink_to(staged)
+        except FileExistsError:
+            pass
+
+
 def init_db():
     from seed_catalog import PRODUCTS
 
     DATABASE.parent.mkdir(parents=True, exist_ok=True)
+    install_demo_database()
     migrate_user_roles()
     Base.metadata.create_all(engine)
     with db(write=True) as session:

@@ -3,4 +3,5 @@ __pycache__/
 *.py[cod]
 data/
 *.sqlite3*
+!/demo/keukenhof.sqlite3
 *.secret

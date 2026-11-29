@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="home-feature wrap" aria-labelledby="home-heading">
+  <div class="home-feature-photo">
+    <img src="/static/images/hero.webp" width="1400" height="933" alt="Ашық қағазға оралған алқызыл гүлдер мен қызғалдақтар" fetchpriority="high">
+  </div>
+  <div class="home-feature-copy">
+    <h1 id="home-heading">Өз гүл шоғыңызды жинаңыз</h1>
+    <p>Гүлдерді таңдап, санын және орам түрін белгілеңіз.</p>
+    <a class="btn home-feature-button" href="/builder">Гүл шоғын құрастыру</a>
+  </div>
+</section>
+
+<nav class="home-links wrap" aria-label="Дүкен бөлімдері">
+  <a class="paper home-route" href="/catalog">
+    <img src="/static/images/pink-cloud.webp" width="414" height="414" alt="" decoding="async">
+    <div>
+      <h2>Дайын гүл шоқтары</h2>
+      <p>Каталогтан гүл шоқтары мен бағаларын көріңіз.</p>
+    </div>
+  </a>
+  <a class="paper home-route" href="/delivery">
+    <img src="/static/images/white-wish.webp" width="414" height="414" alt="" decoding="async">
+    <div>
+      <h2>Жеткізу шарттары</h2>
+      <p>Жеткізу ақысы, күні және ашықхат туралы.</p>
+    </div>
+  </a>
+</nav>
+{% endblock %}

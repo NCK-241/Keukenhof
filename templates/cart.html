@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Себет — Keukenhof{% endblock %}
+{% block content %}
+<section class="wrap flow-page" aria-labelledby="cart-title">
+  <header class="flow-header">
+    <a class="flow-back" href="/catalog">Гүл шоқтары</a>
+    <h1 id="cart-title">Себет</h1>
+  </header>
+  {% if items or custom_items %}
+  <div class="flow-layout">
+    <div class="paper flow-card cart-list">
+      {% for item in items %}
+      {% set product = item.product %}
+      <article class="cart-item">
+        <img class="flow-thumb" src="/static/images/{{ product.image }}" alt="" width="96" height="106">
+        <div class="cart-details">
+          {% if product.active %}
+          <h2><a href="/bouquets/{{ product.slug }}">{{ product.name }}</a></h2>
+          {% else %}
+          <h2>{{ product.name }}</h2>
+          {% endif %}
+          <p class="muted">{{ product.price | money }} / дана</p>
+          {% if not product.active or product.stock == 0 %}
+          <p class="flow-warning">Сатылымда жоқ</p>
+          {% elif item.quantity > product.stock %}
+          <p class="flow-warning">Қоймада {{ product.stock }} дана бар</p>
+          {% endif %}
+          <div class="cart-actions">
+            {% if product.active and product.stock > 0 %}
+            <form class="cart-update" method="post" action="/cart/update">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="product_id" value="{{ product.id }}">
+              <input type="number" name="quantity" min="1" max="{{ product.stock }}" value="{{ item.quantity }}" required aria-label="{{ product.name }}, дана саны">
+              <button class="btn btn-outline btn-small" type="submit">Жаңарту</button>
+            </form>
+            {% else %}
+            <span class="muted">{{ item.quantity }} дана</span>
+            {% endif %}
+            <form method="post" action="/cart/remove">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="product_id" value="{{ product.id }}">
+              <button class="flow-text-button" type="submit" aria-label="{{ product.name }} — себеттен алып тастау">Алып тастау</button>
+            </form>
+          </div>
+        </div>
+        <strong class="cart-price">{{ item.line_total | money }}</strong>
+      </article>
+      {% endfor %}
+      {% for item in custom_items %}
+      <article class="cart-item">
+        <img class="flow-thumb" src="/static/images/{{ item.image }}" alt="" width="96" height="106">
+        <div class="cart-details">
+          <h2>{{ item.name }}</h2>
+          <p class="muted">{{ item.unit_price | money }} / гүл шоғы</p>
+          {% include '_custom_composition.html' %}
+          {% if not item.available %}
+          <p class="flow-warning">{% if item.max_quantity %}Гүл қоры осы құраммен {{ item.max_quantity }} гүл шоғын жасауға жетеді.{% else %}Осы құрамға қажетті гүлдер қазір жеткіліксіз.{% endif %}</p>
+          {% endif %}
+          <div class="cart-actions">
+            {% if item.max_quantity > 0 %}
+            <form class="cart-update" method="post" action="/cart/custom/update">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="line_id" value="{{ item.id }}">
+              <input type="number" name="quantity" min="1" max="{{ item.max_quantity }}" value="{{ item.quantity }}" required aria-label="{{ item.name }}, гүл шоғының саны">
+              <button class="btn btn-outline btn-small" type="submit">Жаңарту</button>
+            </form>
+            {% else %}
+            <span class="muted">{{ item.quantity }} гүл шоғы</span>
+            {% endif %}
+            <a class="flow-back" href="/builder?edit={{ item.id | urlencode }}">Құрамын өзгерту</a>
+            <form method="post" action="/cart/custom/remove">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="line_id" value="{{ item.id }}">
+              <button class="flow-text-button" type="submit" aria-label="{{ item.name }} — себеттен алып тастау">Алып тастау</button>
+            </form>
+          </div>
+        </div>
+        <strong class="cart-price">{{ item.line_total | money }}</strong>
+      </article>
+      {% endfor %}
+    </div>
+    <aside class="paper flow-card flow-summary" aria-labelledby="cart-summary-title">
+      <h2 id="cart-summary-title">Тапсырыс сомасы</h2>
+      <dl class="flow-totals">
+        <div><dt>Гүл шоқтары</dt><dd>{{ subtotal | money }}</dd></div>
+        <div><dt>Жеткізу</dt><dd>{{ shipping | money if shipping else 'Тегін' }}</dd></div>
+        <div class="flow-total"><dt>Барлығы</dt><dd>{{ total | money }}</dd></div>
+      </dl>
+      {% if checkout_allowed %}
+      <a class="btn btn-primary" href="/checkout">Тапсырысты рәсімдеу</a>
+      {% else %}
+      <p class="flow-warning">Тапсырыс беру үшін себеттегі гүл шоқтарының құрамын немесе санын түзетіңіз. Сатылымда жоқ гүл шоқтарын себеттен алып тастаңыз.</p>
+      {% endif %}
+      <a class="flow-back" href="/catalog">Сауданы жалғастыру</a>
+    </aside>
+  </div>
+  {% else %}
+  <div class="paper flow-card flow-empty">
+    <h2>Себет бос</h2>
+    <div class="cart-actions">
+      <a class="btn btn-primary" href="/catalog">Гүл шоқтарын таңдау</a>
+      <a class="btn btn-outline" href="/builder">Гүл шоғын құрастыру</a>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

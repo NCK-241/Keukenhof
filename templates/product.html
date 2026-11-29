@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} · Keukenhof{% endblock %}
+
+{% block content %}
+<section class="wrap product-section">
+  <nav class="crumb" aria-label="Бет жолы"><a href="/">Басты бет</a><span aria-hidden="true">/</span><a href="/catalog">Гүл шоқтары</a><span aria-hidden="true">/</span><span aria-current="page">{{ product.name }}</span></nav>
+  <div class="product-detail">
+    <img class="product-detail-image" src="/static/images/{{ product.image }}" width="414" height="414" alt="{{ product.name }} гүл шоғы" fetchpriority="high">
+    <div class="product-detail-info">
+      <a class="eyebrow text-link" href="/catalog?category={{ product.category }}">{{ categories[product.category] }}</a>
+      <h1>{{ product.name }}</h1>
+      <p class="detail-price">{{ product.price | money }}</p>
+      <p>{{ product.description }}</p>
+      <dl class="details-list"><div><dt>Құрамы</dt><dd>{{ product.composition }}</dd></div></dl>
+      {% if product.stock > 0 %}
+        {% if not user or user.role == 'customer' %}
+        <form method="post" action="/cart/add" class="detail-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="product_id" value="{{ product.id }}">
+          <label>Саны<input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" required></label>
+          <button class="btn btn-primary" type="submit">Себетке қосу</button>
+        </form>
+        {% endif %}
+        <p class="stock-note">Қорда {{ product.stock }} дана</p>
+      {% else %}
+        <p class="stock-note">Бұл гүл шоғы қазір қорда жоқ.</p>
+      {% endif %}
+      <a class="text-link" href="/delivery">Жеткізу және ашықхат</a>
+    </div>
+  </div>
+</section>
+{% if related %}
+  <section class="wrap flower-section related-section" aria-labelledby="related-heading">
+    <div class="section-heading"><h2 id="related-heading">Осы санаттағы гүлдер</h2><a href="/catalog?category={{ product.category }}" class="text-link">Санатты көру</a></div>
+    <div class="product-grid">
+      {% for product in related %}
+        {% set return_to = request.url.path %}
+        {% include '_card.html' %}
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

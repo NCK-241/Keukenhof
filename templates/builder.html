@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Гүл шоғын құрастыру · Keukenhof{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/static/builder.css">
+  <script src="/static/builder.js" defer></script>
+{% endblock %}
+
+{% block content %}
+{% set editable = not user or user.role == 'customer' %}
+{% set preset = stems | selectattr('id', 'equalto', preset_stem_id) | first | default(none) %}
+{% set selected_wrap = values.wrap if values.wrap in wraps else 'classic' %}
+<section class="builder-banner">
+  <div class="wrap builder-banner-inner">
+    <div class="builder-heading">
+      <nav class="crumb" aria-label="Бет жолы"><a href="/">Басты бет</a><span aria-hidden="true">/</span><span aria-current="page">Гүл шоғын құрастыру</span></nav>
+      <h1>{{ 'Гүл шоғын өзгерту' if edit else 'Өз гүл шоғыңызды құрастырыңыз' }}</h1>
+      <p>Гүлдерді өзіңіз таңдап, сабақ санын және орам түрін белгілеңіз.</p>
+    </div>
+    <img class="builder-banner-image" src="/static/images/velvet-rose.webp" alt="" width="414" height="414" fetchpriority="high">
+  </div>
+</section>
+
+<form method="post" action="/builder/add" class="wrap builder-layout" id="bouquet-builder" data-min="{{ min_stems }}" data-max="{{ max_stems }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% if edit %}<input type="hidden" name="edit" value="{{ edit }}">{% endif %}
+  <div class="builder-options">
+    {% if error %}<p class="alert alert-error builder-error" role="alert">{{ error }}</p>{% endif %}
+    <section aria-labelledby="stem-heading">
+      <div class="builder-section-heading">
+        <h2 id="stem-heading">Гүлдерді таңдаңыз</h2>
+        <label class="builder-filter" hidden>Маусым
+          <select id="stem-season" aria-controls="stem-grid">
+            <option value="">Барлық маусым</option>
+            {% for key, label in seasons.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <a class="text-link builder-summary-link" href="#summary-heading">Гүл шоғының бағасын көру</a>
+      {% if preset and editable %}
+      <div class="builder-presets" data-preset-stem="{{ preset.id }}" hidden>
+        <span><strong>{{ preset.name }}</strong><br>Сабақ санын жылдам таңдаңыз</span>
+        <div class="preset-buttons">
+          {% for amount in [9, 15, 25, 49, 75, 101] if amount <= stock_by_stem[preset.id] and amount <= max_stems %}
+          <button class="btn btn-small {{ 'btn-primary' if amount == 49 else 'btn-outline' }}" type="button" data-preset="{{ amount }}" aria-label="{{ preset.name }}, {{ amount }} сабақ">{{ amount }}{% if amount == 49 %} сабақ{% endif %}</button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% if stems %}
+      <div class="stem-grid" id="stem-grid">
+        {% for stem in stems %}
+          {% set amount = values.stems.get(stem.id, 0) %}
+          {% set available = stock_by_stem[stem.id] %}
+          {% set stock = [available, max_stems] | min %}
+          <article class="paper stem-card" data-season="{{ stem.season }}" data-stem-card>
+            <img src="/static/images/{{ stem.image }}" alt="" width="414" height="414"{% if loop.index > 3 %} loading="lazy"{% endif %} decoding="async">
+            <div class="stem-info">
+              <span class="stem-season">{{ seasons[stem.season] }}</span>
+              <h3>{{ stem.name }}</h3>
+              <p class="stem-price"><strong>{{ stem.price | money }}</strong> <span class="muted">/ сабақ</span></p>
+              <div class="stem-control">
+                <button type="button" data-step="-1" aria-label="{{ stem.name }} санын азайту" hidden>−</button>
+                <input type="number" name="stem_{{ stem.id }}" min="0" max="{{ stock }}" step="1" inputmode="numeric"
+                       value="{{ amount }}" data-stem="{{ stem.id }}" data-stem-name="{{ stem.name }}" data-price="{{ stem.price }}"
+                       aria-label="{{ stem.name }}, сабақ саны"{% if not editable or stock == 0 %} disabled{% endif %}>
+                <button type="button" data-step="1" aria-label="{{ stem.name }} санын көбейту" hidden>+</button>
+              </div>
+              <p class="stem-stock muted">{{ available ~ ' сабақ қолжетімді' if stock else 'Қазір қолжетімсіз' }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      <p class="empty" id="season-empty" hidden>Бұл маусымда әзірге гүл ұсынылмаған.</p>
+      {% else %}
+      <p class="empty">Құрастыруға арналған гүлдер әзірге қолжетімсіз.</p>
+      {% endif %}
+    </section>
+
+  </div>
+
+  <aside class="paper builder-summary" aria-labelledby="summary-heading">
+    <h2 id="summary-heading">Сіздің гүл шоғыңыз</h2>
+    <p class="muted">Бір гүл шоғына {{ min_stems }}–{{ max_stems }} сабақ таңдауға болады.</p>
+    {% if bouquet_count > 1 %}<p class="muted">Бұл құрам себеттегі {{ bouquet_count }} гүл шоғына қолданылады.</p>{% endif %}
+    <ul class="builder-selection" id="builder-selection"{% if not stem_count %} hidden{% endif %}>
+      {% for stem in stems %}
+        {% set amount = values.stems.get(stem.id, 0) %}
+        {% if amount %}<li><span>{{ stem.name }}</span><strong>{{ amount }} сабақ</strong></li>{% endif %}
+      {% endfor %}
+    </ul>
+    <p class="builder-empty" id="builder-empty"{% if stem_count %} hidden{% endif %}>Таңдалған гүлдер осы жерде көрінеді.</p>
+    {% if stems %}
+    <fieldset class="builder-wraps"{% if not editable %} disabled{% endif %}>
+      <legend>Орам түрі</legend>
+      <div class="wrap-options">
+        {% for key, option in wraps.items() %}
+        <label class="paper wrap-option">
+          <input type="radio" name="wrap" value="{{ key }}" data-wrap-price="{{ option.price }}"{% if key == selected_wrap %} checked{% endif %}>
+          <span>{{ option.label }}</span>
+          <strong>{{ option.price | money if option.price else 'Тегін' }}</strong>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endif %}
+    <dl class="builder-totals" aria-live="polite">
+      <div><dt>Сабақ саны</dt><dd id="builder-count">{{ stem_count }}</dd></div>
+      <div><dt>Орам</dt><dd id="builder-wrap-price">{{ wrap_price | money if wrap_price else 'Тегін' }}</dd></div>
+      <div class="builder-total"><dt>Гүл шоғының бағасы</dt><dd id="builder-total">{{ (bouquet_total if stem_count else 0) | money }}</dd></div>
+    </dl>
+    {% if editable and stems %}
+      <p class="builder-quantity-note" id="builder-quantity-note" aria-live="polite" hidden></p>
+      <button type="submit" class="btn btn-primary" id="builder-submit">{{ 'Өзгерістерді сақтау' if edit else 'Себетке қосу' }}</button>
+      <p class="muted builder-delivery-note">Жеткізу құны себетте есептеледі.</p>
+    {% elif not editable %}
+      <p class="muted builder-delivery-note">Тапсырысты сатып алушы тіркелгісімен рәсімдеңіз.</p>
+    {% endif %}
+  </aside>
+</form>
+{% endblock %}

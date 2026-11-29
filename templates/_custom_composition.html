@@ -1,0 +1,7 @@
+<dl class="custom-composition">
+  <div>
+    <dt>Құрамы</dt>
+    <dd>{% for component in item.components %}{{ component.name }} × {{ component.quantity }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+  </div>
+  <div><dt>Орам</dt><dd>{{ item.wrap_label }} <span class="muted">· {{ item.wrap_price | money if item.wrap_price else 'Тегін' }}</span></dd></div>
+</dl>

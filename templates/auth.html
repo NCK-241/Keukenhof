@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% set registering = mode == 'register' %}
+{% block title %}{{ 'Тіркелу' if registering else 'Жүйеге кіру' }} — Keukenhof{% endblock %}
+{% block content %}
+<section class="wrap flow-page flow-narrow" aria-labelledby="auth-title">
+  <header class="flow-header">
+    <h1 id="auth-title">{{ 'Тіркелу' if registering else 'Жүйеге кіру' }}</h1>
+  </header>
+  <form class="paper flow-card flow-form" method="post" action="{{ '/register' if registering else '/login' }}" aria-labelledby="auth-title">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+    {% if error %}<p class="alert flow-error" role="alert">{{ error }}</p>{% endif %}
+    {% if registering %}
+    <label for="account-name">Аты-жөніңіз
+      <input id="account-name" name="name" autocomplete="name" required minlength="2" maxlength="80" value="{{ values.name }}">
+    </label>
+    {% endif %}
+    <label for="account-email">Электрондық пошта
+      <input id="account-email" name="email" type="email" autocomplete="username" required maxlength="254" value="{{ values.email }}">
+    </label>
+    <label for="account-password">Құпиясөз
+      <input id="account-password" name="password" type="password" autocomplete="{{ 'new-password' if registering else 'current-password' }}" required {% if registering %}minlength="8" aria-describedby="password-hint"{% endif %} maxlength="128">
+    </label>
+    {% if registering %}<p id="password-hint" class="muted flow-input-hint">Құпиясөз 8–128 таңбадан тұруы керек.</p>{% endif %}
+    <button class="btn btn-primary" type="submit">{{ 'Тіркелу' if registering else 'Кіру' }}</button>
+    {% set next_query = '?next=' ~ (next_url | urlencode) if next_url else '' %}
+    {% if registering %}
+    <p class="flow-account-switch">Тіркелгіңіз бар ма? <a class="flow-back" href="/login{{ next_query }}">Кіру</a></p>
+    {% else %}
+    <p class="flow-account-switch">Тіркелгіңіз жоқ па? <a class="flow-back" href="/register{{ next_query }}">Тіркелу</a></p>
+    {% endif %}
+  </form>
+  {% if demo_enabled and not registering %}
+  <section class="paper flow-card auth-demo" aria-labelledby="demo-title">
+    <h2 id="demo-title">Демо тіркелгілер</h2>
+    <p class="muted">Жергілікті оқу нұсқасын сынап көріңіз.</p>
+    <div class="auth-demo-actions">
+      <form method="post" action="/demo-login">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="role" value="customer">
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        <button class="btn btn-outline btn-small" type="submit">Сатып алушы ретінде кіру</button>
+      </form>
+      <form method="post" action="/demo-login">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="role" value="seller">
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        <button class="btn btn-outline btn-small" type="submit">Сатушы ретінде кіру</button>
+      </form>
+      <form method="post" action="/demo-login">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="role" value="admin">
+        <button class="btn btn-outline btn-small" type="submit">Әкімші ретінде кіру</button>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Гүл шоғын өңдеу' if product else 'Гүл шоғын қосу' }} — Keukenhof{% endblock %}
+{% block content %}
+<section class="wrap flow-page product-editor" aria-labelledby="product-editor-title">
+  <header class="flow-header">
+    <a class="flow-back" href="/admin#products">Гүл шоқтарын басқару</a>
+    <h1 id="product-editor-title">{{ 'Гүл шоғын өңдеу' if product else 'Гүл шоғын қосу' }}</h1>
+  </header>
+  <form class="paper flow-card flow-form" method="post" action="{{ '/admin/products/' ~ product.id ~ '/edit' if product else '/admin/products/new' }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if error %}<p class="alert flow-error" role="alert">{{ error }}</p>{% endif %}
+    <div class="flow-fields">
+      <label for="product-name">Атауы
+        <input id="product-name" name="name" value="{{ values.name }}" required minlength="2" maxlength="100">
+      </label>
+      <label for="product-slug">Сілтеме атауы
+        <input id="product-slug" name="slug" value="{{ values.slug }}" required maxlength="80" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" aria-describedby="slug-hint">
+        <span id="slug-hint" class="muted flow-input-hint">Латын әліпбиінің кіші әріптері, сандар және дефис.</span>
+      </label>
+    </div>
+    <div class="flow-fields">
+      <label for="product-category">Санат
+        <select id="product-category" name="category" required>
+          {% for key, name in categories.items() %}<option value="{{ key }}" {% if values.category == key %}selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label for="product-image">Сурет
+        <select id="product-image" name="image" required>
+          {% for filename, label in image_options.items() %}<option value="{{ filename }}" {% if values.image == filename %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="flow-fields">
+      <label for="product-price">Бағасы, ₸
+        <input id="product-price" name="price" type="number" min="1" max="10000000" step="1" value="{{ values.price }}" required>
+      </label>
+      <label for="product-stock">Қоймадағы саны
+        <input id="product-stock" name="stock" type="number" min="0" max="50000" step="1" value="{{ values.stock }}" required>
+      </label>
+    </div>
+    <label for="product-description">Сипаттамасы
+      <textarea id="product-description" name="description" required rows="4" minlength="2" maxlength="800">{{ values.description }}</textarea>
+    </label>
+    <label for="product-composition">Құрамы
+      <textarea id="product-composition" name="composition" required rows="2" minlength="2" maxlength="400">{{ values.composition }}</textarea>
+    </label>
+    <fieldset class="flow-options">
+      <legend>Көрінісі</legend>
+      <label for="product-active"><input id="product-active" name="active" type="checkbox" value="1" {% if values.active %}checked{% endif %}> Гүл шоғын каталогта көрсету</label>
+      <label for="product-featured"><input id="product-featured" name="featured" type="checkbox" value="1" {% if values.featured %}checked{% endif %}> Ұсынылған гүл шоқтарына қосу</label>
+    </fieldset>
+    <button class="btn btn-primary" type="submit">Сақтау</button>
+  </form>
+</section>
+{% endblock %}

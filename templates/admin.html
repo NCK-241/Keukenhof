@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Басқару панелі — Keukenhof{% endblock %}
+{% block content %}
+<section class="wrap flow-page" aria-labelledby="admin-title">
+  <header class="flow-header">
+    <h1 id="admin-title">Басқару панелі</h1>
+  </header>
+  <section class="admin-section" id="admin-orders" aria-labelledby="admin-orders-title">
+    <div class="flow-section-heading">
+      <h2 id="admin-orders-title">Тапсырыстар</h2>
+    </div>
+    {% if orders %}
+    <div class="flow-collection admin-orders">
+      {% for order in orders %}
+      <article class="paper flow-card order-card" id="order-{{ order.id }}" aria-labelledby="admin-order-title-{{ order.id }}">
+        <header class="order-header">
+          <div>
+            <h3 id="admin-order-title-{{ order.id }}">№{{ order.id }} тапсырыс</h3>
+            <p class="muted">{{ order.customer.name }} · {{ order.created_at | date }}</p>
+          </div>
+          <span class="order-status order-status-{{ order.status }}">{{ statuses[order.status] }}</span>
+        </header>
+        <ul class="checkout-items">
+          {% for item in order.items %}
+          <li><span>{{ item.name }} <span class="muted">× {{ item.quantity }}</span></span><strong>{{ item.line_total | money }}</strong></li>
+          {% endfor %}
+          {% for item in order.custom_items %}
+          {% include '_custom_order_item.html' %}
+          {% endfor %}
+        </ul>
+        <dl class="flow-totals order-totals">
+          <div><dt>Жеткізу</dt><dd>{{ order.shipping | money if order.shipping else 'Тегін' }}</dd></div>
+          <div class="flow-total"><dt>Барлығы</dt><dd>{{ order.total | money }}</dd></div>
+        </dl>
+        <details class="order-details">
+          <summary>Жеткізу деректері</summary>
+          <dl class="order-facts">
+            <div><dt>Алушы</dt><dd>{{ order.recipient }}</dd></div>
+            <div><dt>Телефон</dt><dd>{{ order.phone }}</dd></div>
+            <div><dt>Мекенжай</dt><dd>{{ order.address }}</dd></div>
+            <div><dt>Жеткізу күні</dt><dd>{{ order.delivery_date | date }}</dd></div>
+            {% if order.card_message %}<div><dt>Ашықхат</dt><dd>{{ order.card_message }}</dd></div>{% endif %}
+          </dl>
+        </details>
+        {% if transitions[order.status] %}
+        <form class="order-status-form" method="post" action="/admin/orders/{{ order.id }}/status">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label class="status-select" for="order-status-{{ order.id }}">Жаңа күйі
+            <select id="order-status-{{ order.id }}" name="status" required>
+              <option value="" disabled selected>Күйді таңдаңыз</option>
+              {% for status in transitions[order.status] %}<option value="{{ status }}">{{ statuses[status] }}</option>{% endfor %}
+            </select>
+          </label>
+          <button class="btn btn-outline btn-small" type="submit">Сақтау</button>
+        </form>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="paper flow-card muted">Әзірге тапсырыс жоқ.</p>
+    {% endif %}
+  </section>
+  <section class="admin-section" id="products" aria-labelledby="admin-products-title">
+    <div class="flow-section-heading">
+      <h2 id="admin-products-title">Гүл шоқтары</h2>
+      <a class="btn btn-primary btn-small" href="/admin/products/new">Гүл шоғын қосу</a>
+    </div>
+    {% if products %}
+    <div class="paper admin-table-wrap" tabindex="0" role="region" aria-label="Гүл шоқтарының кестесі">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Атауы</th>
+            <th scope="col">Санат</th>
+            <th scope="col">Бағасы</th>
+            <th scope="col">Қоймада</th>
+            <th scope="col">Көрінісі</th>
+            <th scope="col">Өзгерту</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in products %}
+          <tr>
+            <th scope="row"><span class="admin-product-name"><img src="/static/images/{{ product.image }}" alt="" width="44" height="50" loading="lazy"> {{ product.name }}</span></th>
+            <td>{{ categories.get(product.category, product.category) }}</td>
+            <td>{{ product.price | money }}</td>
+            <td>{{ product.stock }} дана</td>
+            <td>{{ 'Каталогта' if product.active else 'Жасырылған' }}</td>
+            <td><a class="flow-back" href="/admin/products/{{ product.id }}/edit" aria-label="{{ product.name }} — өңдеу">Өңдеу</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="paper flow-card muted">Каталогқа әлі гүл шоқтары қосылған жоқ.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

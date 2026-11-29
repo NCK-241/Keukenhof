@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Сатушы кабинеті — Keukenhof{% endblock %}
+{% block content %}
+<section class="wrap flow-page" aria-labelledby="seller-title">
+  <header class="flow-header">
+    <h1 id="seller-title">Сатушы кабинеті</h1>
+    <nav class="admin-nav" aria-label="Сатушы бөлімдері">
+      <a class="flow-back" href="#stems">Гүл қоры</a>
+      <a class="flow-back" href="#assembly">Тапсырыстағы гүлдер</a>
+    </nav>
+  </header>
+  <section class="admin-section" id="stems" aria-labelledby="seller-stems-title">
+    <div class="flow-section-heading">
+      <h2 id="seller-stems-title">Гүл қоры</h2>
+      <a class="btn btn-primary btn-small" href="/seller/stems/new">Гүл қосу</a>
+    </div>
+    {% if stems %}
+    <dl class="seller-stats" aria-label="Гүл қорының көрсеткіштері">
+      <div class="paper"><dt>Гүл түрлері</dt><dd>{{ summary.total }}</dd></div>
+      <div class="paper"><dt>Каталогта</dt><dd>{{ summary.active }}</dd></div>
+    </dl>
+    <div class="paper admin-table-wrap" tabindex="0" role="region" aria-label="Гүл қорының кестесі">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Гүл атауы</th>
+            <th scope="col">Маусым</th>
+            <th scope="col">Бір данасының бағасы</th>
+            <th scope="col">Қоймада</th>
+            <th scope="col">Көрінісі</th>
+            <th scope="col">Өзгерту</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stem in stems %}
+          <tr>
+            <th scope="row"><span class="admin-product-name"><img src="/static/images/{{ stem.image }}" alt="" width="44" height="50" loading="lazy">{{ stem.name }}</span></th>
+            <td>{{ seasons[stem.season] }}</td>
+            <td>{{ stem.price | money }}</td>
+            <td>{{ stem.stock }} дана</td>
+            <td>{{ 'Каталогта' if stem.active else 'Жасырылған' }}</td>
+            <td><a class="flow-back" href="/seller/stems/{{ stem.id }}/edit" aria-label="{{ stem.name }} — өңдеу">Өңдеу</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if season_summary %}
+    <details class="paper flow-card seller-seasons">
+      <summary>Маусым бойынша қолжетімді гүлдер</summary>
+      <dl class="seller-season-list">
+        {% for season in season_summary %}
+        <div><dt>{{ season.label }}</dt><dd>{{ season.stock }} дана</dd></div>
+        {% endfor %}
+      </dl>
+    </details>
+    {% endif %}
+    {% else %}
+    <p class="paper flow-card muted">Қорға әлі гүл қосылған жоқ.</p>
+    {% endif %}
+  </section>
+  <section class="admin-section" id="assembly" aria-labelledby="seller-assembly-title">
+    <div class="flow-section-heading">
+      <h2 id="seller-assembly-title">Тапсырыстағы гүлдер</h2>
+    </div>
+    {% if order_lines %}
+    <div class="paper admin-table-wrap" tabindex="0" role="region" aria-label="Тапсырыстағы гүлдердің кестесі">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Тапсырыс</th>
+            <th scope="col">Рәсімделген күні</th>
+            <th scope="col">Гүл атауы</th>
+            <th scope="col">Саны</th>
+            <th scope="col">Сомасы</th>
+            <th scope="col">Күйі</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for line in order_lines %}
+          <tr>
+            <th scope="row">№{{ line.order_id }}</th>
+            <td>{{ line.created_at | date }}</td>
+            <td>{{ line.name }}</td>
+            <td>{{ line.quantity }} дана</td>
+            <td>{{ line.line_total | money }}</td>
+            <td><span class="order-status order-status-{{ line.status }}">{{ statuses[line.status] }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="paper flow-card muted">Сіздің гүлдеріңізге әлі тапсырыс түскен жоқ.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

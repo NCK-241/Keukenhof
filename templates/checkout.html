@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Тапсырысты рәсімдеу — Keukenhof{% endblock %}
+{% block content %}
+<section class="wrap flow-page" aria-labelledby="checkout-title">
+  <header class="flow-header">
+    <a class="flow-back" href="/cart">Себетке оралу</a>
+    <h1 id="checkout-title">Тапсырысты рәсімдеу</h1>
+  </header>
+  <div class="flow-layout">
+    <form class="paper flow-card flow-form" method="post" action="/checkout" aria-labelledby="delivery-form-title">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <h2 id="delivery-form-title">Жеткізу деректері</h2>
+      {% if error %}<p class="alert flow-error" role="alert">{{ error }}</p>{% endif %}
+      <div class="flow-fields">
+        <label for="recipient">Алушының аты-жөні
+          <input id="recipient" name="recipient" autocomplete="shipping name" required minlength="2" maxlength="100" value="{{ values.recipient }}">
+        </label>
+        <label for="phone">Телефон нөмірі
+          <input id="phone" name="phone" type="tel" autocomplete="shipping tel" required minlength="7" maxlength="24" value="{{ values.phone }}">
+        </label>
+      </div>
+      <label for="address">Жеткізу мекенжайы
+        <input id="address" name="address" autocomplete="shipping street-address" required minlength="5" maxlength="240" value="{{ values.address }}">
+      </label>
+      <label for="delivery-date">Жеткізу күні
+        <input id="delivery-date" name="delivery_date" type="date" min="{{ today }}" value="{{ values.delivery_date }}" required>
+      </label>
+      <label for="card-message">Ашықхат мәтіні <span class="muted">(міндетті емес)</span>
+        <textarea id="card-message" name="card_message" rows="3" maxlength="300">{{ values.card_message }}</textarea>
+      </label>
+      <p class="flow-note">Бұл оқу үлгісі. Онлайн төлем жасалмайды және гүл жеткізілмейді.</p>
+      <button class="btn btn-primary" type="submit">Тапсырысты растау</button>
+    </form>
+    <aside class="paper flow-card flow-summary" aria-labelledby="checkout-summary-title">
+      <h2 id="checkout-summary-title">Тапсырысыңыз</h2>
+      <ul class="checkout-items">
+        {% for item in items %}
+        <li><span>{{ item.product.name }} <span class="muted">× {{ item.quantity }}</span></span><strong>{{ item.line_total | money }}</strong></li>
+        {% endfor %}
+        {% for item in custom_items %}
+        {% include '_custom_order_item.html' %}
+        {% endfor %}
+      </ul>
+      <dl class="flow-totals">
+        <div><dt>Гүл шоқтары</dt><dd>{{ subtotal | money }}</dd></div>
+        <div><dt>Жеткізу</dt><dd>{{ shipping | money if shipping else 'Тегін' }}</dd></div>
+        <div class="flow-total"><dt>Барлығы</dt><dd>{{ total | money }}</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>
+{% endblock %}

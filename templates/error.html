@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{{ error_status }} — Keukenhof{% endblock %}
+{% block content %}
+<section class="wrap flow-page flow-narrow" aria-labelledby="error-title">
+  <header class="flow-header">
+    <p class="eyebrow">{{ error_status }}</p>
+    <h1 id="error-title">{{ 'Бет табылмады' if error_status == 404 else 'Сұрауды орындау мүмкін болмады' }}</h1>
+  </header>
+  <div class="paper flow-card flow-empty">
+    <p>{{ message }}</p>
+    <a class="btn btn-primary" href="/">Басты бетке оралу</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+<article class="product-card">
+  <a class="product-image-link" href="/bouquets/{{ product.slug }}" tabindex="-1" aria-hidden="true">
+    <img src="/static/images/{{ product.image }}" alt="" width="414" height="414" loading="lazy" decoding="async">
+  </a>
+  <div class="card-content">
+    <span class="product-category">{{ categories[product.category] }}</span>
+    <h3><a href="/bouquets/{{ product.slug }}">{{ product.name }}</a></h3>
+    <div class="card-bottom">
+      <span class="price">{{ product.price | money }}</span>
+      {% if product.stock == 0 %}
+        <span class="muted">Қорда жоқ</span>
+      {% elif not user or user.role == 'customer' %}
+        <form method="post" action="/cart/add">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="product_id" value="{{ product.id }}">
+          <input type="hidden" name="quantity" value="1">
+          {% if return_to %}<input type="hidden" name="next" value="{{ return_to }}">{% endif %}
+          <button class="btn btn-small btn-outline" type="submit" aria-label="{{ product.name }} гүл шоғын себетке қосу">Себетке қосу</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</article>

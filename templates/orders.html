@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Тапсырыстарым — Keukenhof{% endblock %}
+{% block content %}
+<section class="wrap flow-page" aria-labelledby="orders-title">
+  <header class="flow-header">
+    <a class="flow-back" href="/catalog">Гүл шоқтары</a>
+    <h1 id="orders-title">Тапсырыстарым</h1>
+  </header>
+  {% if orders %}
+  <div class="flow-collection">
+    {% for order in orders %}
+    <article class="paper flow-card order-card" id="order-{{ order.id }}" aria-labelledby="order-title-{{ order.id }}">
+      <header class="order-header">
+        <div>
+          <h2 id="order-title-{{ order.id }}">№{{ order.id }} тапсырыс</h2>
+          <p class="muted">Рәсімделген күні {{ order.created_at | date }}</p>
+        </div>
+        <span class="order-status order-status-{{ order.status }}">{{ statuses[order.status] }}</span>
+      </header>
+      <ul class="checkout-items">
+        {% for item in order.items %}
+        <li><span>{{ item.name }} <span class="muted">× {{ item.quantity }}</span></span><strong>{{ item.line_total | money }}</strong></li>
+        {% endfor %}
+        {% for item in order.custom_items %}
+        {% include '_custom_order_item.html' %}
+        {% endfor %}
+      </ul>
+      <dl class="flow-totals order-totals">
+        <div><dt>Жеткізу</dt><dd>{{ order.shipping | money if order.shipping else 'Тегін' }}</dd></div>
+        <div class="flow-total"><dt>Барлығы</dt><dd>{{ order.total | money }}</dd></div>
+      </dl>
+      <details class="order-details">
+        <summary>Жеткізу деректері</summary>
+        <dl class="order-facts">
+          <div><dt>Алушы</dt><dd>{{ order.recipient }}</dd></div>
+          <div><dt>Телефон</dt><dd>{{ order.phone }}</dd></div>
+          <div><dt>Мекенжай</dt><dd>{{ order.address }}</dd></div>
+          <div><dt>Жеткізу күні</dt><dd>{{ order.delivery_date | date }}</dd></div>
+          {% if order.card_message %}<div><dt>Ашықхат</dt><dd>{{ order.card_message }}</dd></div>{% endif %}
+        </dl>
+      </details>
+      {% if order.status == 'new' %}
+      <form class="order-cancel" method="post" action="/orders/{{ order.id }}/cancel">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="flow-text-button" type="submit">Тапсырыстан бас тарту</button>
+      </form>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="paper flow-card flow-empty">
+    <h2>Әзірге тапсырыс жоқ</h2>
+    <a class="btn btn-primary" href="/catalog">Гүл шоқтарын таңдау</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

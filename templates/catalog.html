@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Гүл шоқтары · Keukenhof{% endblock %}
+
+{% block content %}
+<div class="catalog-banner">
+  <div class="wrap">
+    <nav class="crumb" aria-label="Бет жолы"><a href="/">Басты бет</a><span aria-hidden="true">/</span><span aria-current="page">Гүл шоқтары</span></nav>
+    <h1>Гүл шоқтары</h1>
+    <p>Раушандар, қызғалдақтар және аралас гүл шоқтары.</p>
+  </div>
+</div>
+
+<section class="wrap catalog-content" aria-label="Каталог">
+  <form action="/catalog" method="get" class="catalog-filter">
+    <label>Іздеу<input type="search" name="q" placeholder="Гүл шоғының атауы" value="{{ q | default('') }}" maxlength="100"></label>
+    <label>Санат
+      <select name="category">
+        <option value="">Барлық санат</option>
+        {% for key, label in categories.items() %}<option value="{{ key }}"{% if key == category %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Ең жоғары баға, ₸<input type="number" name="max_price" min="1" step="1" placeholder="Бағасын енгізіңіз" value="{{ max_price or '' }}"></label>
+    <label>Сұрыптау
+      <select name="sort">
+        {% for key, label in sort_options.items() %}<option value="{{ key }}"{% if key == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-primary" type="submit">Қолдану</button>
+  </form>
+  <div class="catalog-meta">
+    <p>{{ products | length }} гүл шоғы</p>
+    {% if q or category or max_price or (sort and sort != 'featured') %}<a class="text-link" href="/catalog">Сүзгіні тазарту</a>{% endif %}
+  </div>
+  {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+        {% set return_to = request.url.path ~ ('?' ~ request.url.query if request.url.query else '') %}
+        {% include '_card.html' %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty"><h2>Гүл шоғы табылмады</h2><p>Іздеу сөзін немесе сүзгіні өзгертіп көріңіз.</p><a href="/catalog" class="btn btn-outline">Барлық гүл шоғын көру</a></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Жеткізу · Keukenhof{% endblock %}
+
+{% block content %}
+<div class="catalog-banner">
+  <div class="wrap">
+    <nav class="crumb" aria-label="Бет жолы"><a href="/">Басты бет</a><span aria-hidden="true">/</span><span aria-current="page">Жеткізу</span></nav>
+    <h1>Жеткізу шарттары</h1>
+    <p>Гүл шоғын таңдап, алушыға ыңғайлы күнді белгілеңіз.</p>
+  </div>
+</div>
+<div class="wrap delivery-section">
+  <section class="paper delivery-card" aria-labelledby="cost">
+    <h2 id="cost">Жеткізу құны</h2>
+    <dl class="details-list">
+      <div><dt>{{ free_delivery_from | money }}-ден төмен тапсырыс</dt><dd>{{ delivery_fee | money }}</dd></div>
+      <div><dt>{{ free_delivery_from | money }}-ден бастап</dt><dd>Тегін</dd></div>
+    </dl>
+    <p>Жеткізу ақысы себетте тапсырыс сомасына қарай есептеледі.</p>
+  </section>
+  <section class="paper delivery-card" aria-labelledby="address">
+    <h2 id="address">Мекенжай мен күн</h2>
+    <p>Тапсырысты рәсімдегенде алушының аты-жөні мен телефон нөмірін, жеткізу мекенжайы мен күнін көрсетіңіз.</p>
+    <p>Тапсырыстың күйін <a href="/orders" class="text-link">«Тапсырыстарым»</a> бөлімінен көре аласыз.</p>
+  </section>
+  <section class="paper delivery-card" aria-labelledby="gift-note">
+    <h2 id="gift-note">Гүлге арналған ашықхат</h2>
+    <p>Тілегіңіз болса, тапсырыс нысанындағы «Ашықхат мәтіні» өрісіне жазыңыз.</p>
+  </section>
+  <section class="paper delivery-card" aria-labelledby="demo-payment">
+    <h2 id="demo-payment">Демонстрациялық тапсырыс</h2>
+    <p>Бұл оқу жобасындағы тапсырыс пен жеткізу барысын көрсетуге арналған. Төлем алынбайды.</p>
+  </section>
+  <a href="/catalog" class="btn btn-primary">Гүл шоқтарын көру</a>
+</div>
+{% endblock %}

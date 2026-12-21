@@ -1,0 +1,7 @@
+<li>
+  <div>
+    <span>{{ item.name }} <span class="muted">× {{ item.quantity }}</span></span>
+    {% include '_custom_composition.html' %}
+  </div>
+  <strong>{{ item.line_total | money }}</strong>
+</li>

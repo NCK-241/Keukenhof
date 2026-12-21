@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Гүлді өңдеу' if stem else 'Гүл қосу' }} — Keukenhof{% endblock %}
+{% block content %}
+<section class="wrap flow-page product-editor" aria-labelledby="seller-stem-title">
+  <header class="flow-header">
+    <a class="flow-back" href="/seller#stems">Гүл қорына оралу</a>
+    <h1 id="seller-stem-title">{{ 'Гүлді өңдеу' if stem else 'Гүл қосу' }}</h1>
+  </header>
+  <form class="paper flow-card flow-form" method="post" action="{{ '/seller/stems/' ~ stem.id ~ '/edit' if stem else '/seller/stems/new' }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if stem %}<input type="hidden" name="revision" value="{{ revision }}">{% endif %}
+    {% if error %}<p class="alert flow-error" role="alert">{{ error }}</p>{% endif %}
+    <div class="flow-fields">
+      <label for="stem-name">Гүл атауы
+        <input id="stem-name" name="name" value="{{ values.name }}" required minlength="2" maxlength="100">
+      </label>
+      <label for="stem-season">Маусым
+        <select id="stem-season" name="season" required>
+          {% for key, label in seasons.items() %}<option value="{{ key }}" {% if values.season == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="flow-fields">
+      <label for="stem-price">Бір данасының бағасы, ₸
+        <input id="stem-price" name="price" type="number" min="1" max="1000000" step="1" value="{{ values.price }}" required>
+      </label>
+      <label for="stem-stock">Қоймадағы саны
+        <input id="stem-stock" name="stock" type="number" min="0" max="50000" step="1" value="{{ values.stock }}" required>
+      </label>
+    </div>
+    <label for="stem-image">Сурет
+      <select id="stem-image" name="image" required>
+        {% for filename, label in image_options.items() %}<option value="{{ filename }}" {% if values.image == filename %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <fieldset class="flow-options">
+      <legend>Көрінісі</legend>
+      <label for="stem-active"><input id="stem-active" name="active" type="checkbox" value="1" {% if values.active %}checked{% endif %}> Гүл шоғын құрастыру бетінде көрсету</label>
+    </fieldset>
+    <button class="btn btn-primary" type="submit">Сақтау</button>
+  </form>
+</section>
+{% endblock %}

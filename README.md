@@ -1,0 +1,2 @@
+# Keukenhof · public classroom demo
+This branch runs independently from local data. No database or user uploads are checked in. A new temporary SQLite database is seeded from the synthetic catalog on startup. The public demo admin can add bouquets; incoming checkout contacts are discarded and replaced with fixtures. Use /login, /admin, /catalog and /health. Free Render storage is ephemeral. No online payments.

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Keukenhof гүл шеберханасының гүл шоқтары, бағалары және жеткізуге тапсырыс беру.">
+  <meta name="theme-color" content="#462035">
+  <title>{% block title %}Keukenhof · Гүл шеберханасы{% endblock %}</title>
+  <link rel="icon" href="/static/images/mark.png" type="image/png">
+  <link rel="stylesheet" href="/static/store.css?v=2">
+  <link rel="stylesheet" href="/static/flows.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Негізгі мазмұнға өту</a>
+  <div class="shipping-bar"><a href="/delivery">30 000 ₸-ден бастап жеткізу тегін</a></div>
+  {% set path = request.url.path %}
+  <header class="site-header{% if user %} has-account{% endif %}">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/" aria-label="Keukenhof, басты бет"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Keukenhof</a>
+      <nav class="main-nav" aria-label="Негізгі мәзір">
+        <a href="/"{% if path == '/' %} aria-current="page"{% endif %}>Басты бет</a>
+        <a href="/catalog"{% if path == '/catalog' or path.startswith('/bouquets/') %} aria-current="page"{% endif %}>Гүл шоқтары</a>
+        <a href="/builder"{% if path == '/builder' %} aria-current="page"{% endif %}>Гүл шоғын құрастыру</a>
+        <a href="/delivery"{% if path == '/delivery' %} aria-current="page"{% endif %}>Жеткізу</a>
+        {% if user and user.role == 'admin' %}<a href="/docs" title="Swagger UI">API</a>{% endif %}
+      </nav>
+      <div class="header-actions">
+        {% if user %}
+          {% if user.role == 'admin' %}
+            <a href="/admin"{% if path.startswith('/admin') %} aria-current="page"{% endif %}>Басқару</a>
+          {% elif user.role == 'seller' %}
+            <a href="/seller"{% if path.startswith('/seller') %} aria-current="page"{% endif %}>Сатушы кабинеті</a>
+          {% else %}
+            <a href="/orders">Тапсырыстарым</a>
+          {% endif %}
+          <form method="post" action="/logout" class="logout-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="text-button">Шығу</button>
+          </form>
+        {% else %}
+          <a href="/login"{% if path == '/login' or path == '/register' %} aria-current="page"{% endif %}>Кіру</a>
+        {% endif %}
+        {% if not user or user.role == 'customer' %}
+          <a class="cart-link" href="/cart"{% if path == '/cart' %} aria-current="page"{% endif %}>
+            <span class="bag-icon" aria-hidden="true"></span><span>Себет</span><span class="cart-count">{{ cart_count | default(0) }}</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  {% if flash %}
+    <div class="wrap flash-wrap">
+      <p class="alert alert-{{ flash.type }}" role="{{ 'alert' if flash.type == 'error' else 'status' }}">{{ flash.message }}</p>
+    </div>
+  {% endif %}
+  <main id="main-content" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <a class="wordmark" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Keukenhof</a>
+        <p>Гүлдерге онлайн тапсырыс беруге арналған оқу жобасы.</p>
+      </div>
+      <nav aria-label="Сайт бөлімдері">
+        <a href="/catalog">Гүл шоқтары</a>
+        <a href="/builder">Гүл шоғын құрастыру</a>
+        <a href="/delivery">Жеткізу шарттары</a>
+        {% if user and user.role == 'admin' %}
+          <a href="/admin">Басқару</a>
+        {% elif user and user.role == 'seller' %}
+          <a href="/seller">Сатушы кабинеті</a>
+        {% else %}
+          <a href="/orders">Тапсырыстарым</a>
+        {% endif %}
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

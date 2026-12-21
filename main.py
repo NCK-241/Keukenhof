@@ -14,10 +14,11 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from accounts import router as account_routes
+from existing_auth import existing
 from admin import require_admin, router as admin_routes
 from bouquet_builder import router as bouquet_builder_routes
 from commerce import router as commerce_routes
-from database import ROOT, Product, db, engine, init_db, session_secret
+from database import ROOT, Product, User, db, engine, init_db, session_secret
 from seed_catalog import CATEGORIES
 from seller import router as seller_routes
 from store import SORT_OPTIONS, catalog_query
@@ -28,6 +29,12 @@ from web import render
 async def lifespan(_app):
     init_db()
     try:
+        if existing.active:
+            with db() as session:
+                actors = dict(session.execute(select(User.email, User.role)
+                    .where(User.email.in_(existing.actor_roles))).all())
+            if actors != existing.actor_roles:
+                raise RuntimeError("A configured synthetic actor or role is unavailable.")
         yield
     finally:
         engine.dispose()

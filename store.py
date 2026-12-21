@@ -9,6 +9,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 from sqlalchemy import func, or_, select
 
+from existing_auth import existing, session_scope
 from database import (
     CUSTOM_BOUQUET_NAME, DEMO_ADMIN, DEMO_CUSTOMER, DEMO_ENABLED, DEMO_SELLER, MAX_DB_ID, WRAPS, CartItem,
     CustomCartItem, CustomOrderComponent, CustomOrderItem, Order, OrderItem, Product, Stem, User, db,
@@ -79,7 +80,12 @@ def current_user(request):
     if not hasattr(request.state, "user"):
         with db() as session:
             user = session.get(User, request.session.get("user_id")) if "user_id" in request.session else None
-        if user and not DEMO_ENABLED and user.email in (DEMO_CUSTOMER, DEMO_ADMIN, DEMO_SELLER):
+        if request.session.get("login_scope") != session_scope():
+            user = None
+        if existing.active:
+            if not existing.permits(user):
+                user = None
+        elif user and not DEMO_ENABLED and user.email in (DEMO_CUSTOMER, DEMO_ADMIN, DEMO_SELLER):
             user = None
         request.state.user = user
     return request.state.user

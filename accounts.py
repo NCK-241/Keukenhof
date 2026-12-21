@@ -4,6 +4,7 @@ from fastapi import APIRouter, Form, Request
 from sqlalchemy import select
 
 from database import DEMO_ADMIN, DEMO_CUSTOMER, DEMO_ENABLED, DEMO_PASSWORD, DEMO_SELLER, User, db, hash_password, verify_password
+from existing_auth import existing, session_scope
 from store import EMAIL_PATTERN, current_user, merge_guest_cart, safe_next
 from web import check_csrf, go, notify, render
 
@@ -35,6 +36,8 @@ def sign_in(request, user, next_url):
         merge_guest_cart(session, request, user)
     request.session.clear()
     request.session["user_id"] = user.id
+    if existing.active:
+        request.session["login_scope"] = session_scope()
     return go(account_landing(user, next_url))
 
 
@@ -48,12 +51,22 @@ def login_page(request: Request, next: str = ""):
 def login(request: Request, email: str = Form(""), password: str = Form(""),
           csrf_token: str = Form(""), next: str = Form("")):
     check_csrf(request, csrf_token)
-    email = email.strip().lower()[:254]
-    with db() as session:
-        user = session.scalar(select(User).where(User.email == email))
-    accepted = len(password) <= 128 and verify_password(password, user.password_hash if user else FALLBACK_HASH)
-    if not accepted or not user or (not DEMO_ENABLED and user.email in DEMO_EMAILS):
-        return auth_page(request, "login", next, email=email, error="Электрондық пошта немесе құпиясөз қате.")
+    email = email.strip().lower()
+    user = None
+    accepted = False
+    if len(email) <= 254 and len(password) <= 128:
+        if existing.active:
+            bound = existing.resolve(email, password, verify_password)
+            if bound:
+                with db() as session:
+                    user = session.scalar(select(User).where(User.email == bound.actor, User.role == bound.role))
+                accepted = user is not None
+        else:
+            with db() as session:
+                user = session.scalar(select(User).where(User.email == email))
+            accepted = verify_password(password, user.password_hash if user else FALLBACK_HASH)
+    if not accepted or not user or (not existing.active and not DEMO_ENABLED and user.email in DEMO_EMAILS):
+        return auth_page(request, "login", next, email=email[:254], error="Электрондық пошта немесе құпиясөз қате.")
     return sign_in(request, user, next)
 
 
@@ -94,7 +107,7 @@ def register(request: Request, name: str = Form(""), email: str = Form(""), pass
 def demo_login(request: Request, role: str = Form("customer"), csrf_token: str = Form(""), next: str = Form("")):
     check_csrf(request, csrf_token)
     email = DEMO_ACCOUNTS.get(role)
-    if not DEMO_ENABLED or email is None:
+    if existing.active or not DEMO_ENABLED or email is None:
         return go("/login")
     with db() as session:
         user = session.scalar(select(User).where(User.email == email))
